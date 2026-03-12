@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machineovic Support</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 500px;
+            height: 650px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 40px rgba(0, 0, 0, 0.16);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-left { display: flex; align-items: center; gap: 10px; }
+        .header-title { display: flex; flex-direction: column; }
+        .header-title h2 { font-size: 14px; font-weight: 600; }
+        .status { font-size: 12px; opacity: 0.9; display: flex; align-items: center; gap: 5px; }
+        .status-dot { width: 8px; height: 8px; background: #4ade80; border-radius: 50%; }
+        .header-icons { display: flex; gap: 12px; }
+        .header-icons button {
+            background: none; border: none; color: white;
+            font-size: 18px; cursor: pointer; padding: 0;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message { display: flex; flex-direction: column; margin-bottom: 8px; }
+        .message.user { align-items: flex-end; }
+        .message.bot { align-items: flex-start; }
+        .message-content {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .bot .message-content {
+            background: #f0f0f0;
+            color: #333;
+            border-radius: 12px 12px 12px 0;
+        }
+        .user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px 12px 0 12px;
+        }
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            max-width: 80%;
+        }
+        .action-btn {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn:hover {
+            background: #f5f5f5;
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .chat-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: #f5f5f5;
+            border-radius: 24px;
+            padding: 0 16px;
+        }
+        .input-wrapper input {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 10px 0;
+            font-size: 14px;
+            outline: none;
+        }
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+        .send-btn:hover { transform: scale(1.05); }
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+        .typing-indicator { display: flex; gap: 4px; padding: 0; }
+        .typing-indicator span {
+            width: 8px; height: 8px; background: #999;
+            border-radius: 50%; animation: bounce 1.4s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="header-left">
+                <div class="header-title">
+                    <h2>Machineovic Support</h2>
+                    <div class="status">
+                        <span class="status-dot"></span>
+                        <span>Online</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-icons">
+                <button title="Settings">⚙️</button>
+                <button title="Close">✕</button>
+            </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-content">Hi, how can we help? 👋</div>
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="askQuestion('Pricing')">Pricing</button>
+                    <button class="action-btn" onclick="askQuestion('Product Info')">Product Info</button>
+                    <button class="action-btn" onclick="askQuestion('Contact Us')">Contact Us</button>
+                    <button class="action-btn" onclick="askQuestion('Track Order')">Track Order</button>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" placeholder="Type your message here..." />
+            </div>
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+
+        const faqResponses = {
+            'what_is': `Machineovic builds custom AI chatbots that automate customer support, answer questions instantly, and help businesses capture and qualify leads 24/7. These bots integrate directly into your website and business tools to reduce manual support work.`,
+            
+            'pricing': `Our pricing is simple: there's a bi-weekly recurring fee of $379. Prices may fluctuate in the future.<br><br>🎉 <b>Special Offer:</b> The first 3 customers get full chatbot setup completely FREE!`,
+            
+            'problems': `Our chatbot solves:<br>• Repetitive customer questions<br>• Slow response times<br>• Missed leads outside business hours<br>• High support costs`,
+            
+            'how_works': `The chatbot is trained on your business information including website content, FAQs, services, and policies. It learns your business to provide accurate, helpful responses.`,
+            
+            'availability': `Yes! The chatbot is available 24/7. It never sleeps, never takes breaks, and never misses a message. Your customers get instant answers even when your team is offline.`,
+            
+            'customize': `Yes! Responses, tone, branding, coloring, and behavior are all customized to match your business perfectly.`,
+            
+            'businesses': `Machineovic is best for small-medium sized businesses including:<br>• E-commerce stores & boutiques<br>• Service businesses (auto shops, photographers, HVAC, plumbing)<br>• Local businesses<br>• Any business losing time on repetitive support`,
+            
+            'setup': `Initial setup is fast - roughly 15-25 minutes for credentials, APIs, account setup, website integration, and customization. Once deployed, it requires minimal maintenance.`,
+            
+            'integrate': `Yes! The chatbot connects with common business tools and workflows. Integration depends on your setup, but it's designed to be seamless.`,
+            
+            'data_safe': `Yes, your customer data is safe. Conversations are handled securely with Supabase. Your chatbot conversations are only shared with your business.`,
+            
+            'contact': `You can reach us at:<br>📧 Email: contact@machineovic.com<br>📱 Phone: 563-580-2965<br><br>We'd be happy to help!`,
+            
+            'get_started': `Ready to get started? Click "Get Started" or "Learn More" and fill out the form! Or reach out directly:<br>📧 contact@machineovic.com<br>📱 563-580-2965`,
+            
+            'cant_answer': `If the chatbot can't answer a question, it will route the customer to a human and provide an email or phone number for follow-up.`,
+            
+            'leads': `Machineovic helps generate leads by answering questions that translate into sales, providing product recommendations, maintaining chat memory for business insights, and offering 24/7 support.`,
+            
+            'replace_team': `The chatbot won't fully replace your team, but it provides huge help - especially for solopreneurs! For larger teams, it saves time and provides efficiency humans can't match. If the AI can't answer something, it routes to a human.`,
+            
+            'track_order': `To track your order, please provide your order ID and I'll help you right away! Our chatbots have built-in order tracking capabilities for e-commerce businesses.`,
+            
+            'maintenance': `If the chatbot has bugs or needs maintenance, we handle it completely - you shouldn't worry about fixing it. Want to add extra features? Just let us know!`,
+            
+            'default': `Thanks for your question! I'm here to help with anything about Machineovic. Feel free to ask about our pricing, features, setup process, or how we can help your business!`
+        };
+
+        function getResponse(message) {
+            const lower = message.toLowerCase();
+            
+            if (lower.includes('what is') || lower.includes('about machineovic') || lower.includes('what do you do')) {
+                return faqResponses.what_is;
+            }
+            if (lower.includes('price') || lower.includes('pricing') || lower.includes('cost') || lower.includes('how much') || lower.includes('fee')) {
+                return faqResponses.pricing;
+            }
+            if (lower.includes('problem') || lower.includes('solve') || lower.includes('help with')) {
+                return faqResponses.problems;
+            }
+            if (lower.includes('how does') && (lower.includes('work') || lower.includes('know'))) {
+                return faqResponses.how_works;
+            }
+            if (lower.includes('24/7') || lower.includes('available') || lower.includes('hours') || lower.includes('always on')) {
+                return faqResponses.availability;
+            }
+            if (lower.includes('custom') || lower.includes('brand') || lower.includes('personalize')) {
+                return faqResponses.customize;
+            }
+            if (lower.includes('business') || lower.includes('who is') || lower.includes('best for') || lower.includes('ecommerce')) {
+                return faqResponses.businesses;
+            }
+            if (lower.includes('setup') || lower.includes('how long') || lower.includes('install') || lower.includes('implement')) {
+                return faqResponses.setup;
+            }
+            if (lower.includes('integrat') || lower.includes('connect') || lower.includes('tools')) {
+                return faqResponses.integrate;
+            }
+            if (lower.includes('safe') || lower.includes('secure') || lower.includes('data') || lower.includes('privacy')) {
+                return faqResponses.data_safe;
+            }
+            if (lower.includes('contact') || lower.includes('reach') || lower.includes('email') || lower.includes('phone') || lower.includes('support')) {
+                return faqResponses.contact;
+            }
+            if (lower.includes('start') || lower.includes('sign up') || lower.includes('begin') || lower.includes('get going')) {
+                return faqResponses.get_started;
+            }
+            if (lower.includes('cant answer') || lower.includes("can't answer") || lower.includes('doesnt know') || lower.includes("doesn't know")) {
+                return faqResponses.cant_answer;
+            }
+            if (lower.includes('lead') || lower.includes('sales') || lower.includes('generate')) {
+                return faqResponses.leads;
+            }
+            if (lower.includes('replace') || lower.includes('team') || lower.includes('human')) {
+                return faqResponses.replace_team;
+            }
+            if (lower.includes('track') || lower.includes('order') || lower.includes('shipping') || lower.includes('delivery')) {
+                return faqResponses.track_order;
+            }
+            if (lower.includes('bug') || lower.includes('maintenance') || lower.includes('fix') || lower.includes('update')) {
+                return faqResponses.maintenance;
+            }
+            if (lower.includes('product') || lower.includes('feature') || lower.includes('info')) {
+                return faqResponses.what_is;
+            }
+            if (lower.includes('hello') || lower.includes('hi ') || lower === 'hi' || lower.includes('hey')) {
+                return "Hello! 👋 Welcome to Machineovic Support. How can I help you today?";
+            }
+            if (lower.includes('thank') || lower.includes('thanks')) {
+                return "You're welcome! 😊 Is there anything else I can help you with?";
+            }
+            
+            return faqResponses.default;
+        }
+
+        function askQuestion(question) {
+            messageInput.value = question;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, 'user');
+            messageInput.value = '';
+
+            showTyping();
+            
+            setTimeout(() => {
+                hideTyping();
+                const response = getResponse(message);
+                addMessage(response, 'bot');
+            }, 800 + Math.random() * 700);
+        }
+
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing';
+            typingDiv.innerHTML = '<div class="message-content"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = text;
+            messageDiv.appendChild(contentDiv);
+
+            if (sender === 'bot') {
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'quick-actions';
+                
+                const actions = ['Pricing', 'Product Info', 'Contact Us', 'Track Order'];
+                actions.forEach(action => {
+                    const btn = document.createElement('button');
+                    btn.className = 'action-btn';
+                    btn.textContent = action;
+                    btn.onclick = () => askQuestion(action);
+                    actionsDiv.appendChild(btn);
+                });
+
+                messageDiv.appendChild(actionsDiv);
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        messageInput.focus();
+    </script>
+</body>
+</html>
